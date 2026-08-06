@@ -1,7 +1,7 @@
 ---
 tipo: contexto
 estado: vivo
-actualizado: 2026-07-19
+actualizado: 2026-08-06
 etiquetas: [pregunta-abierta]
 ---
 
@@ -35,8 +35,18 @@ Preguntas cuya respuesta afecta el diseño. Se resuelven enlazando a la fuente q
 | 22 | **Valores vigentes** de cuota moderadora / copago: desde **2026** la referencia es **UVB** (no SMLMV). ¿Traemos los montos/topes del año en curso para el cálculo del recaudo en el RIS? | facturación | abierta | [[Acuerdo 260 de 2004 — Cuotas moderadoras y copagos]] |
 | 23 | **Contraste / insumo:** ¿va como **línea propia** (medicamento CUM/IUM) o **bundled** en el precio del CUPS "contrastado"? ¿Lleva **recaudo propio** o el recaudo es solo del estudio? | facturación | por-validar | [[Insumos (medicamentos y otros servicios)]] |
 | 24 | **Regla recaudo × tipo de usuario:** ¿quién paga **copago** vs **cuota moderadora** según `tipoUsuario` (y tipo de servicio)? Propuesta actual (por validar contra Acuerdo 260 art. 5–9): contributivo→cuota, subsidiado→copago, ARL/SOAT/particular→no aplica. | facturación | por-validar | [[Cuota moderadora y copago (recaudo del usuario)]] |
+| 25 | **D1 · Nivel del flag "requiere autorización":** hoy `reqAut` vive en el **Convenio** (`convenio.schema.json`); la sesión 2026-08-03 lo ubica en el **Contrato** (switch en admin, T11). ¿Cuál es el nivel correcto? | modelo-datos | por-validar (usuario) | [[Sesión 2026-08-03 — Contratos, modalidades y mejoras (revisión)]] |
+| 26 | **D4 · Condiciones de pago por contrato (hermana de D1):** ¿un mismo pagador negocia **forma/medio/plazo** de pago distintos por contrato (p. ej. evento a 60 días vs PGP mensual anticipado)? Hoy `forma`/`medio`/`plazo`/`iva`/`ret` viven en el **Convenio** y los contratos heredan — mismo patrón que cobertura/modalidad antes de A-04 → RF-01. Dato: el backend aún **no persiste** estos campos (solo-UI del sandbox) → moverlos de nivel cuesta poco ahora. | modelo-datos | por-validar (usuario) | [[Dónde vive cada campo — FEV × RIS]] |
+| 27 | **¿El recaudo del contrato aplica a TODOS sus estudios?** Hoy el copago/cuota es un parámetro **único del contrato** (varía solo por nivel 1/2/3) y el sidebar de contrato lo presenta como si aplicara a cualquier CUPS. La norma dice que **no**: RVC084 del DT1 exige «No aplica pago moderador» en finalidades de **P y M / materno-perinatal** — y es validación de **rechazo** en el MUV, no notificación (hallazgo **R-01** de la hoja de validación). Preguntas al cliente: (a) ¿qué finalidades/servicios quedan **exentos** en su operación?, (b) ¿hay estudios con recaudo **distinto** dentro de un mismo contrato o basta un valor por contrato + lista de exentos?, (c) ¿la exención se resuelve por la **finalidad** de la orden o hay que marcarla por CUPS en el contrato? | facturación | por-validar (cliente) | [[Recaudo — hoja de validación (Acuerdo 260, por validar)]] |
+| 28 | **¿Qué hace el perfil «Facturador»?** Se agregó el rol a Eden Management en el admin (`mgmt_biller`, 2026-08-06) porque el ciclo de facturación necesita un responsable distinto del recepcionista y del administrador. Falta definir sus permisos: ¿audita órdenes y envía pre-facturas?, ¿timbra ante la DIAN y transmite al MUV?, ¿puede emitir NC/ND y responder glosas?, ¿ve tarifas y contratos o solo la bandeja?, ¿edita el maestro de convenios/contratos (hoy vive en el Admin panel) o solo lo consulta? Ojo: es un rol NUEVO del proyecto Colombia — no existe en el Admin real, así que hay que crearlo también del lado de la plataforma. | dominio | por-validar (cliente) | [[Sesión 2026-08-03 — Contratos, modalidades y mejoras (revisión)]] |
 
 > [!note] Sobre la redacción
 > Las preguntas **abiertas** se reformularon en lenguaje simple (2026-07-16). Los términos técnicos originales (nombres de campo, documentos, códigos) se conservan **entre paréntesis**; no se cambió ningún dato, estado ni enlace de fuente. Las filas ya resueltas (#5, #10) se dejaron tal cual.
 >
 > **Filas #12–21 (2026-07-19):** surgen del trabajo de facturación FEV y del flujo **Convenio → Contrato → Orden**. Estados nuevos: `por-validar` (con el usuario), `abierta` (con Loggro / fuente), `aplazada` (flujo futuro). La #12 es la que quedaste de revisar.
+>
+> **Fila #28 (2026-08-06):** el rol **Facturador** se agregó al admin sin permisos definidos: la UI ya lo ofrece pero nadie ha dicho qué puede hacer. Es rol nuevo del proyecto (no existe en el Admin real), así que la respuesta implica también crearlo en la plataforma.
+>
+> **Fila #27 (2026-08-06):** surge de revisar el **tab Recaudo del sidebar de contrato** en el admin: la UI afirma implícitamente que el copago/cuota aplica a todo el contrato, y eso contradice **RVC084** (rechazo del MUV). Va junto con la **#23** (¿el insumo/contraste lleva recaudo propio?) y la **#24** (qué figura paga cada `tipoUsuario`): las tres se validan en la misma conversación, porque definen el mismo cálculo. Mientras tanto **no se codifica** la exención (Regla §1.1: no inventar) — la hoja de validación sigue en `por-validar` con sus D1/D2.
+>
+> **Filas #25–26 (2026-08-04):** decisiones de **nivel Convenio vs Contrato**, para validar juntas con Jeisson: la #25 es la **D1/T11** de la sesión 2026-08-03 (aún sin fila propia hasta hoy); la #26 surge del PRD de convenios/contratos y los wireframes del sidebar (2026-08-04). Si la respuesta a la #26 es "sí", los campos de pago bajan al Contrato igual que cob/mod (RF-01).
