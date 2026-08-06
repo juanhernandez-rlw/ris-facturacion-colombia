@@ -39,11 +39,52 @@ stateDiagram-v2
   radicando --> radicada: N. de radicacion
   radicando --> error_radicacion: error portal
   error_radicacion --> radicando: reintentar
-  radicada --> conciliada: glosas / conciliacion
+
+  %% ── Post-radicación · devoluciones y glosas (Res 2284/2023) ──
+  radicada --> devuelta: Devolución (DE · toda la factura · 5 días háb.)
+  devuelta --> radicando: subsanar + reradicar
+  devuelta --> anulada: aceptar / silencio → NC total
+  radicada --> glosada: Glosa (objeta ítems · 20 días háb.)
+  glosada --> glosada: responder / subsanar (RE · 15 días háb.)
+  glosada --> conciliada: levantada (NC parcial por lo aceptado)
+  glosada --> conciliada: definitiva → conciliación (directa / Supersalud)
+  radicada --> conciliada: sin objeción
   conciliada --> pagada
-  radicada --> anulada: NC total (Capa 1)
+
+  %% ── Notas crédito/débito (Capa 1 · documento aparte, ref. CUFE) ──
+  radicada --> anulada: NC total (anula la FEV)
+  radicada --> radicada: NC parcial (↓ valor) / ND (↑ valor) · ajuste
+
+  classDef loading fill:#1e3a8a,stroke:#3b82f6,color:#dbeafe
+  classDef avance fill:#064e3b,stroke:#10b981,color:#d1fae5
+  classDef rechazo fill:#3f1512,stroke:#ef4444,color:#fecaca
+  classDef contingencia fill:#3b2f0a,stroke:#eab308,color:#fde68a
+  classDef objecion fill:#3a2410,stroke:#f59e0b,color:#fde68a
+  class timbrando,transmitiendo,radicando loading
+  class timbrada,validada,radicada,conciliada,pagada avance
+  class rechazada_dian,rechazada_muv,error_radicacion rechazo
+  class contingencia contingencia
+  class glosada,devuelta objecion
 ```
-Los estados en gerundio (`timbrando`, `transmitiendo`, `radicando`) son los **in-flight / loading**; los rojos (`rechazada_dian`, `rechazada_muv`, `error_radicacion`, `contingencia`) son ramas de excepción.
+Los estados en gerundio (`timbrando`, `transmitiendo`, `radicando`) son los **in-flight / loading**; los rojos son ramas de excepción.
+
+> [!note] Colores del diagrama
+> 🔵 **En vuelo / loading** (`timbrando`, `transmitiendo`, `radicando`) · 🟢 **avance** (`timbrada`, `validada`, `radicada`, `conciliada`, `pagada`) · 🔴 **rechazo → corregir** (`rechazada_dian`, `rechazada_muv`, `error_radicacion`) · 🟡 **contingencia** · 🟠 **objeción del pagador** (`glosada`, `devuelta`).
+
+**Post-radicación (Res. 2284/2023):** la ERP puede **devolver** la factura completa (causal `DE`, 5 días háb.) o **glosar** ítems (20 días); el prestador **responde** (`RE`, 15 días) y la ERP **decide** (10 días) → *levantada* (**NC parcial** por lo aceptado) o *definitiva* → **conciliación** (directa o Supersalud). Detalle en [[Requisitos funcionales — glosas y devoluciones (RF-GL)]] y [[Catálogo de causales de glosa, devolución y respuesta (Res 2284-2023)]].
+
+### Ciclo de la nota crédito/débito (NC · ND)
+Las notas son **documentos aparte** que referencian el **CUFE** de la FEV y tienen su **propio ciclo** (mismo patrón asíncrono timbrar → transmitir):
+```mermaid
+stateDiagram-v2
+  [*] --> generada: emitir sobre FEV radicada (ref. CUFE)
+  generada --> timbrada: timbrar (DIAN → CUFE de la nota)
+  timbrada --> validada: transmitir MUV · con RIPS (NC parcial/ND) · SIN RIPS (NC total)
+  validada --> aplicada: aplica el efecto a la FEV
+  aplicada --> [*]
+```
+- **NC total** → la FEV queda **anulada** · **NC parcial** → **↓ valor** (≤ lo facturado) · **ND** → **↑ valor**. En todas, **pagos moderadores = 0**.
+- Una **glosa aceptada** genera una **NC parcial** por el valor aceptado. Flujo, campos y códigos en [[Notas crédito y débito (NC · ND) — flujo, campos y reglas]].
 
 ## Operaciones (llamada externa · loading · éxito · error)
 | # | Operación | Servicio / método | Loading (fases) | Éxito | Rechazo |
