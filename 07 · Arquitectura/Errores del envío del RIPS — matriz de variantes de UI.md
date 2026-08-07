@@ -9,7 +9,8 @@ actualizado: 2026-08-03
 Inventario EXHAUSTIVO de las variantes que la UI de rechazo del MUV puede renderizar — para revisar copies y diseño con la garantía de que **si una variante no está aquí, no existe en el código**.
 
 - **Fuente de la verdad**: `sandboxes/management/src/host/facturaModel.ts` (+ `FacturaModal.tsx`) — este documento se **genera extrayendo del código** (no se edita a mano; regenerar al crecer el catálogo).
-- **Espejo en Figma**: [RIS - Colombia · nodo 660-32133](https://www.figma.com/design/bO2DjO1sAzqsQhF7WrdXga/RIS---Colombia?node-id=660-32133) (mismo generador, misma fecha).
+- **Espejo en Figma**: [Design system Unified · nodo 483-118738](https://www.figma.com/design/irH1H6Nfp49TK1bHV2OtzD/Design-system-Unified?node-id=483-118738) — dentro de la Section 13 (482:118241). Generado el 2026-08-06 desde el mismo catálogo: 17 tarjetas de código + los bloques de estado de ocurrencia (5), editor inline (4), gate (4) y contexto de render (3).
+  ⚠️ Queda una copia **OBSOLETA** en [RIS - Colombia · 660-32133](https://www.figma.com/design/bO2DjO1sAzqsQhF7WrdXga/RIS---Colombia?node-id=660-32133) (la primera versión, 2026-08-03): **no actualizar y no usar como referencia** — se conserva solo por historial. La única fuente viva es el nodo del Design System.
 - **Diseño/decisiones detrás**: [[Errores del envío del RIPS — taxonomía y opciones de resolución (UX)]].
 
 ## A · Anatomía de la tarjeta — 8 dimensiones que generan variantes
