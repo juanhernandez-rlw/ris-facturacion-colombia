@@ -41,8 +41,10 @@ Cada paso hacia adelante es una **llamada asíncrona a un servicio externo** (DI
 > **Reanudable:** el resultado se consulta (`ConsultarCUV` / acuse DIAN); si se interrumpe, se **consulta**, no se reenvía (evita duplicados). Transiciones válidas + timestamp por transición (§2.6). Mapa completo, loading states y operaciones en [[Ciclo de vida de la FEV — estados y operaciones asíncronas]].
 
 ### 2.5 ResoluciónDIAN / Consecutivo *(nuevo — numeración runtime)*
-`{ id, prefijo, rangoDesde, rangoHasta, vigenciaDesde, vigenciaHasta, claveTecnica, siguiente }`
-> El RIS asigna el consecutivo dentro del rango vigente (flujo 4.3); bloquea si vencido/agotado.
+`{ id, prefijo, tipoDoc (FEV/NC/ND), rangoDesde, rangoHasta, vigenciaDesde, vigenciaHasta, claveTecnica, siguiente, sedeId?→§2.2sedes, activa }`
+> El RIS asigna el consecutivo dentro del rango vigente (flujo 4.3); bloquea si vencido/agotado. La asignación es **atómica** (lock de la fila — punto único, sin saltos ni duplicados).
+>
+> **Dimensión de segmentación = la SEDE, no el estudio.** La numeración se autoriza al **NIT**; el **prefijo** es lo que la DIAN da para segmentar y se asigna a «establecimientos de comercio, **sedes**, oficinas…» (Res. 000042/2020), obligatorio con **>1 establecimiento**. Cada prefijo lleva su **consecutivo independiente**; el tipo de estudio (RX/TC…) **nunca** genera serie. NC/ND llevan serie propia por **tipoDoc**, no por rango DIAN. Por eso `sedeId?` es **opcional**: `null` = serie **institucional/centralizada** (una sola oficina factura por todas las sedes); con valor = serie **propia de esa sede**. Regla de selección al emitir: resolución `activa` + vigente + no agotada para `(tipoDoc, sedeDeLaOrden)`, con **fallback** a la institucional si la sede no tiene serie propia. El modo (por sede vs centralizado) es una **decisión operativa del cliente** → Pregunta abierta **#29**. Ver [[Diccionario de construcción de la FEV en salud]] §Numeración.
 
 ### 2.6 Bitácora *(inmutable — del flujo 4.4; exige HCE Ley 2015)*
 `{ id, entidad, entidadId, accion (crear/editar/anular/timbrar), usuarioId, fecha, antes, después }`
